@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academic Writing Vocabulary Quiz</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji','Segoe UI Emoji';
+           background: linear-gradient(135deg,#1e3c72 0%, #2a5298 100%); min-height:100vh; padding:24px; color:#111; }
+    .container { max-width: 980px; margin:0 auto; background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+    .header { background: linear-gradient(135deg,#1e3c72 0%, #2a5298 100%); color:#fff; padding:32px; text-align:center; }
+    .header h1 { font-size:28px; margin-bottom:6px; }
+    .header p { opacity:.95; }
+
+    .progress { background:#f2f3f5; padding:20px 28px; border-bottom:1px solid #e5e7eb; }
+    .bar { height:28px; width:100%; background:#e5e7eb; border-radius:999px; overflow:hidden; }
+    .fill { height:100%; width:0%; background: linear-gradient(90deg,#22c55e 0%, #60a5fa 100%); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; transition:width .3s ease; }
+    .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .stat { background:#fff; border-radius:12px; padding:8px 14px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    .stat .label { font-size:12px; color:#6b7280; }
+    .stat .value { font-size:18px; font-weight:700; color:#2563eb; }
+
+    .content { padding:28px; }
+
+    .category-info { background:#f8fafc; border-left:4px solid #2563eb; border-radius:12px; padding:14px 16px; margin-bottom:18px; }
+
+    .question-card { background:#f8f9fb; border-radius:16px; padding:24px; box-shadow:0 6px 18px rgba(0,0,0,.08); }
+    .q-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    .q-num { background:#2563eb; color:#fff; padding:6px 12px; border-radius:999px; font-weight:700; }
+    .q-tag { background:#7c3aed; color:#fff; padding:6px 12px; border-radius:999px; font-size:12px; }
+    .q-text { font-size:20px; margin-bottom:18px; }
+
+    .options { display:flex; flex-direction:column; gap:10px; }
+    .option { background:#fff; border:2px solid #e5e7eb; border-radius:12px; padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all .2s ease; }
+    .option:hover { border-color:#2563eb; transform: translateX(4px); box-shadow:0 6px 14px rgba(37,99,235,.18); }
+    .opt-letter { width:32px; height:32px; border-radius:999px; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+    .option.selected { background:#eef2ff; border-color:#2563eb; }
+    .option.correct { background:#dcfce7; border-color:#16a34a; }
+    .option.correct .opt-letter { background:#16a34a; }
+    .option.wrong { background:#fee2e2; border-color:#dc2626; }
+    .option.wrong .opt-letter { background:#dc2626; }
+
+    .explain { margin-top:14px; background:#fff; border-left:4px solid #2563eb; border-radius:10px; padding:12px 14px; display:none; }
+    .explain.show { display:block; }
+
+    .actions { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+    .btn { padding:12px 22px; border:none; border-radius:999px; font-weight:700; cursor:pointer; }
+    .primary { background:#2563eb; color:#fff; }
+    .secondary { background:#6b7280; color:#fff; }
+    .success { background:#16a34a; color:#fff; }
+
+    .result { background: linear-gradient(135deg,#2563eb 0%, #7c3aed 100%); color:#fff; text-align:center; padding:38px; border-radius:16px; }
+    .result h2 { font-size:32px; }
+    .result .score { font-size:56px; font-weight:900; margin:12px 0 18px; }
+
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin-top:16px; }
+    .tile { background:rgba(255,255,255,.18); padding:14px; border-radius:12px; }
+    @media (max-width: 768px) { .q-text { font-size:18px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Academic Writing Vocabulary Quiz</h1>
+      <p>All phrases extracted from your three images. Choose the correct category for each phrase.</p>
+    </div>
+    <div class="progress">
+      <div class="bar"><div id="fill" class="fill">0%</div></div>
+      <div class="stats">
+        <div class="stat"><div class="label">Progress</div><div id="progText" class="value">0/0</div></div>
+        <div class="stat"><div class="label">Correct</div><div id="correct" class="value" style="color:#16a34a">0</div></div>
+        <div class="stat"><div class="label">Wrong</div><div id="wrong" class="value" style="color:#dc2626">0</div></div>
+        <div class="stat"><div class="label">Accuracy</div><div id="acc" class="value">0%</div></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div id="quiz"></div>
+      <div class="actions">
+        <button id="prev" class="btn secondary" style="display:none">◀ Previous</button>
+        <button id="next" class="btn primary">Next ▶</button>
+        <button id="finish" class="btn success" style="display:none">✅ Finish</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*****************
+ * CATEGORY SETUP *
+ *****************/
+const CATS = {
+  CONC:"Conclusions & summaries",
+  SUMM_MISC:"Summarising: other expressions",
+  COMP_PREP:"Comparing & contrasting – prepositional",
+  COMP_LINK:"Comparing & contrasting – linking",
+  OPEN:"Organising writing – openings",
+  LIST:"Organising main points – listing",
+  CHANGE:"Changing topics",
+  BACK:"Referring back",
+  EXAMPLE:"Referring to examples",
+  FORWARD:"Referring forward",
+  SEPARATE:"Referring separately (former/latter)",
+  REPORT:"Reporting verbs",
+  QUANT:"Expressing number/quantity/degree",
+  GEN:"Generalising & specifying",
+  LINK:"Linking points & arguments",
+  EQUIV:"Equivalence & similarity",
+  DIFF:"Difference & inequality",
+};
+
+/**************************************
+ * PHRASES (from your three screenshots)
+ **************************************/
+const ITEMS = [
+  // Conclusions & summaries
+  {p:"As we have seen / As has been shown", c:"CONC"},
+  {p:"To conclude / In conclusion", c:"CONC"},
+  {p:"To recapitulate / To recap", c:"CONC"},
+  {p:"To sum up / To summarise / In summary", c:"CONC"},
+  {p:"In short", c:"CONC"},
+
+  // Other useful words for summarising & concluding
+  {p:"To bring this paper to an end", c:"SUMM_MISC"},
+  {p:"the main points", c:"SUMM_MISC"},
+  {p:"in a few words", c:"SUMM_MISC"},
+  {p:"final point", c:"SUMM_MISC"},
+  {p:"To put it briefly / Stated briefly", c:"SUMM_MISC"},
+  {p:"provides / gives a (brief) summary", c:"SUMM_MISC"},
+  {p:"attempted", c:"SUMM_MISC"},
+  {p:"concisely", c:"SUMM_MISC"},
+  {p:"In the final analysis / Ultimately", c:"SUMM_MISC"},
+  {p:"Lastly / finally", c:"SUMM_MISC"},
+
+  // Comparing & contrasting – prepositional expressions
+  {p:"a comparison between … and …", c:"COMP_PREP"},
+  {p:"a comparison of", c:"COMP_PREP"},
+  {p:"in comparison with", c:"COMP_PREP"},
+  {p:"compared with / to", c:"COMP_PREP"},
+  {p:"as compared to", c:"COMP_PREP"},
+  {p:"analogies between", c:"COMP_PREP"},
+  {p:"differences and similarities between", c:"COMP_PREP"},
+  {p:"differences in", c:"COMP_PREP"},
+  {p:"different from / to", c:"COMP_PREP"},
+  {p:"contrasts between", c:"COMP_PREP"},
+  {p:"distinction between", c:"COMP_PREP"},
+
+  // Comparing & contrasting – linking expressions
+  {p:"Similarly / Likewise", c:"COMP_LINK"},
+  {p:"In / By contrast", c:"COMP_LINK"},
+  {p:"Conversely", c:"COMP_LINK"},
+  {p:"Unlike", c:"COMP_LINK"},
+  {p:"whereas / while", c:"COMP_LINK"},
+  {p:"rather than", c:"COMP_LINK"},
+  {p:"On the one hand", c:"COMP_LINK"},
+  {p:"On the other hand", c:"COMP_LINK"},
+  {p:"The reverse is true", c:"COMP_LINK"},
+
+  // Organising your writing – openings
+  {p:"address", c:"OPEN"},
+  {p:"is concerned with", c:"OPEN"},
+  {p:"aim", c:"OPEN"},
+  {p:"explore", c:"OPEN"},
+  {p:"with a focus on", c:"OPEN"},
+  {p:"purpose", c:"OPEN"},
+  {p:"investigate", c:"OPEN"},
+  {p:"consists of", c:"OPEN"},
+  {p:"presents", c:"OPEN"},
+  {p:"discusses", c:"OPEN"},
+  {p:"is divided into", c:"OPEN"},
+  {p:"devoted to", c:"OPEN"},
+
+  // Organising the main points – listing things
+  {p:"firstly", c:"LIST"},
+  {p:"secondly", c:"LIST"},
+  {p:"thirdly", c:"LIST"},
+  {p:"next", c:"LIST"},
+  {p:"finally / lastly", c:"LIST"},
+
+  // Changing topics
+  {p:"we now turn to", c:"CHANGE"},
+  {p:"let us turn to", c:"CHANGE"},
+  {p:"at this point", c:"CHANGE"},
+
+  // Referring back to something
+  {p:"above", c:"BACK"},
+  {p:"in the preceding section", c:"BACK"},
+  {p:"earlier", c:"BACK"},
+  {p:"(as) we saw / have seen", c:"BACK"},
+
+  // Referring to examples
+  {p:"see", c:"EXAMPLE"},
+  {p:"consider", c:"EXAMPLE"},
+  {p:"take, for example,", c:"EXAMPLE"},
+  {p:"as can be seen in", c:"EXAMPLE"},
+
+  // Referring forward in the text
+  {p:"below", c:"FORWARD"},
+  {p:"in the section", c:"FORWARD"},
+  {p:"later", c:"FORWARD"},
+
+  // Referring separately
+  {p:"respectively", c:"SEPARATE"},
+  {p:"the former", c:"SEPARATE"},
+  {p:"the latter", c:"SEPARATE"},
+
+  // Reporting verbs
+  {p:"explains", c:"REPORT"},
+  {p:"describes", c:"REPORT"},
+  {p:"states", c:"REPORT"},
+  {p:"claims / asserts / contends / maintains / declares", c:"REPORT"},
+  {p:"observes / notes / comments / points out", c:"REPORT"},
+  {p:"mentions", c:"REPORT"},
+  {p:"demonstrates / shows", c:"REPORT"},
+  {p:"proves", c:"REPORT"},
+  {p:"suggests", c:"REPORT"},
+  {p:"implies", c:"REPORT"},
+  {p:"argues", c:"REPORT"},
+  {p:"emphasises / highlights / stresses", c:"REPORT"},
+  {p:"pinpoints", c:"REPORT"},
+  {p:"advances / puts forwards / proposes", c:"REPORT"},
+  {p:"casts doubt on", c:"REPORT"},
+  {p:"questions", c:"REPORT"},
+
+  // Chunks – number/quantity/degree
+  {p:"a great deal of", c:"QUANT"},
+  {p:"a wide range of", c:"QUANT"},
+  {p:"to what extent", c:"QUANT"},
+  {p:"in a variety of ways", c:"QUANT"},
+  {p:"to some extent", c:"QUANT"},
+  {p:"in excess of", c:"QUANT"},
+
+  // Generalising & specifying
+  {p:"on the whole", c:"GEN"},
+  {p:"with respect to / in respect of / with regard to / as regards", c:"GEN"},
+  {p:"in the case of", c:"GEN"},
+  {p:"for the purposes of", c:"GEN"},
+  {p:"in general", c:"GEN"},
+  {p:"as a rule", c:"GEN"},
+  {p:"as far as … is concerned", c:"GEN"},
+  {p:"with the exception of", c:"GEN"},
+  {p:"in terms of", c:"GEN"},
+  {p:"as a whole", c:"GEN"},
+  {p:"for the most part", c:"GEN"},
+  {p:"in more detail (in greater detail)", c:"GEN"},
+  {p:"from the point of view of", c:"GEN"},
+
+  // Linking points & arguments
+  {p:"due to the fact that", c:"LINK"},
+  {p:"At the same time", c:"LINK"},
+  {p:"as opposed to", c:"LINK"},
+  {p:"by means of which", c:"LINK"},
+  {p:"in the sense that", c:"LINK"},
+  {p:"Be that as it may", c:"LINK"},
+  {p:"for this reason", c:"LINK"},
+  {p:"In addition to", c:"LINK"},
+
+  // Equivalence & similarity
+  {p:"equality", c:"EQUIV"},
+  {p:"parity", c:"EQUIV"},
+  {p:"parallel", c:"EQUIV"},
+  {p:"echo", c:"EQUIV"},
+  {p:"alike", c:"EQUIV"},
+  {p:"identical", c:"EQUIV"},
+  {p:"equivalent", c:"EQUIV"},
+  {p:"just as", c:"EQUIV"},
+  {p:"likewise", c:"EQUIV"},
+  {p:"counterpart", c:"EQUIV"},
+  {p:"clone", c:"EQUIV"},
+  {p:"image", c:"EQUIV"},
+
+  // Difference & inequality
+  {p:"disparity", c:"DIFF"},
+  {p:"inequality", c:"DIFF"},
+  {p:"differ", c:"DIFF"},
+  {p:"diverge", c:"DIFF"},
+  {p:"differentiate", c:"DIFF"},
+  {p:"distinguish", c:"DIFF"},
+  {p:"discrete", c:"DIFF"},
+  {p:"disparate", c:"DIFF"},
+  {p:"heterogeneous", c:"DIFF"},
+  {p:"diverse", c:"DIFF"},
+  {p:"contrast", c:"DIFF"},
+  {p:"discrepancy", c:"DIFF"},
+  {p:"gap", c:"DIFF"}
+];
+
+/***********************
+ * QUIZ ENGINE (4-opts) *
+ ***********************/
+const ALL_CAT_KEYS = Object.keys(CATS);
+
+function makeQuestion(item){
+  // pick 3 random *other* categories
+  const others = ALL_CAT_KEYS.filter(k=>k!==item.c);
+  shuffle(others);
+  const optKeys = [item.c, ...others.slice(0,3)];
+  shuffle(optKeys);
+  const options = optKeys.map(k=>({key:k, label:CATS[k]}));
+  const correctIndex = options.findIndex(o=>o.key===item.c);
+  return {phrase:item.p, options, correctIndex, tag:CATS[item.c]};
+}
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const questions = ITEMS.map(makeQuestion);
+
+let idx = 0; let answers = new Array(questions.length).fill(null); let correct=0; let wrong=0;
+
+const quizEl = document.getElementById('quiz');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const finishBtn = document.getElementById('finish');
+const fill = document.getElementById('fill');
+const progText = document.getElementById('progText');
+const correctEl = document.getElementById('correct');
+const wrongEl = document.getElementById('wrong');
+const accEl = document.getElementById('acc');
+
+function render(){
+  const q = questions[idx];
+  const answered = answers[idx] !== null;
+  const chosen = answers[idx];
+
+  quizEl.innerHTML = `
+    <div class="question-card">
+      <div class="q-head">
+        <span class="q-num">Question ${idx+1}/${questions.length}</span>
+        <span class="q-tag">Category: ${q.tag}</span>
+      </div>
+      <div class="q-text">Which category does this phrase belong to?<br><strong>“${q.phrase}”</strong></div>
+      <div class="options">
+        ${q.options.map((o,i)=>`
+          <div class="option ${chosen===i?'selected':''} ${answered && i===q.correctIndex?'correct':''} ${answered && chosen===i && i!==q.correctIndex?'wrong':''}" data-i="${i}">
+            <div class="opt-letter">${String.fromCharCode(65+i)}</div>
+            <div>${o.label}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="explain ${answered?'show':''}">
+        The phrase belongs to: <strong>${CATS[ITEMS[idx].c]}</strong>.
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.option').forEach(opt=>{
+    opt.addEventListener('click',()=>{ if(answers[idx]!==null) return; select(parseInt(opt.dataset.i)); });
+  });
+
+  updateButtons();
+  updateProgress();
+}
+
+function select(i){
+  answers[idx]=i;
+  if(i===questions[idx].correctIndex){ correct++; } else { wrong++; }
+  render();
+}
+
+function updateButtons(){
+  prevBtn.style.display = idx>0? 'inline-block':'none';
+  const allDone = answers.every(a=>a!==null);
+  if(allDone){ nextBtn.style.display='none'; finishBtn.style.display='inline-block'; }
+  else { nextBtn.style.display='inline-block'; finishBtn.style.display='none'; }
+}
+
+function updateProgress(){
+  const done = answers.filter(a=>a!==null).length;
+  const pct = Math.round((done/questions.length)*100);
+  fill.style.width = pct+"%"; fill.textContent = pct+"%";
+  progText.textContent = `${done}/${questions.length}`;
+  correctEl.textContent = correct; wrongEl.textContent = wrong;
+  const acc = done? Math.round((correct/done)*100) : 0; accEl.textContent = acc+"%";
+}
+
+prevBtn.addEventListener('click', ()=>{ if(idx>0){ idx--; render(); }});
+nextBtn.addEventListener('click', ()=>{ if(idx<questions.length-1){ idx++; render(); }});
+finishBtn.addEventListener('click', showResult);
+
+function showResult(){
+  const pct = Math.round((correct/questions.length)*100);
+  let msg = pct>=90? 'Excellent! 🎉' : pct>=75? 'Great job! 🌟' : pct>=60? 'Good effort 👍' : 'Keep practising 📚';
+  quizEl.innerHTML = `
+    <div class="result">
+      <div style="font-size:64px;">${pct>=90?'🏆':pct>=75?'🌟':pct>=60?'👍':'📚'}</div>
+      <h2>Quiz Complete</h2>
+      <div class="score">${pct}%</div>
+      <p>${msg}</p>
+      <div class="grid">
+        <div class="tile"><div>Total items</div><div style="font-size:22px;font-weight:800;">${questions.length}</div></div>
+        <div class="tile"><div>Correct</div><div style="font-size:22px;font-weight:800; color:#bbf7d0;">${correct}</div></div>
+        <div class="tile"><div>Wrong</div><div style="font-size:22px;font-weight:800; color:#fecaca;">${wrong}</div></div>
+      </div>
+      <button class="btn primary" style="margin-top:18px;" onclick="location.reload()">🔄 Restart</button>
+    </div>
+  `;
+  prevBtn.style.display='none'; nextBtn.style.display='none'; finishBtn.style.display='none';
+}
+
+// init
+render();
+</script>
+</body>
+</html>
