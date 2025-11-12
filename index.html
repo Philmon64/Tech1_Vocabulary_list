@@ -303,7 +303,8 @@ function makeQuestion(item){
 
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-const questions = ITEMS.map(makeQuestion);
+// Create questions array and SHUFFLE IT for random order
+const questions = shuffle(ITEMS.map(makeQuestion));
 
 let idx = 0; let answers = new Array(questions.length).fill(null); let correct=0; let wrong=0;
 
@@ -328,7 +329,7 @@ function render(){
         <span class="q-num">Question ${idx+1}/${questions.length}</span>
         <span class="q-tag">Category: ${q.tag}</span>
       </div>
-      <div class="q-text">Which category does this phrase belong to?<br><strong>“${q.phrase}”</strong></div>
+      <div class="q-text">Which category does this phrase belong to?<br><strong>"${q.phrase}"</strong></div>
       <div class="options">
         ${q.options.map((o,i)=>`
           <div class="option ${chosen===i?'selected':''} ${answered && i===q.correctIndex?'correct':''} ${answered && chosen===i && i!==q.correctIndex?'wrong':''}" data-i="${i}">
@@ -338,7 +339,7 @@ function render(){
         `).join('')}
       </div>
       <div class="explain ${answered?'show':''}">
-        The phrase belongs to: <strong>${CATS[ITEMS[idx].c]}</strong>.
+        The phrase belongs to: <strong>${q.tag}</strong>.
       </div>
     </div>
   `;
